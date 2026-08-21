@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:english_idioms_app/screens/category_screen.dart';
 import 'package:english_idioms_app/screens/favorites_screen.dart';
 import 'package:english_idioms_app/data/categories.dart';
+import 'package:english_idioms_app/models/global_idiom.dart';
+import 'package:english_idioms_app/screens/idiom_search_delegate.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,6 +21,23 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         centerTitle: true,
         backgroundColor: Colors.blue,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search, color: Colors.white),
+            onPressed: () {
+              List<GlobalIdiom> globalList = [];
+              idiomsData.forEach((category, idioms) {
+                for (var idiom in idioms) {
+                  globalList.add(GlobalIdiom(idiom: idiom, category: category));
+                }
+              });
+              showSearch(
+                context: context,
+                delegate: IdiomSearchDelegate(globalList),
+              );
+            },
+          ),
+        ],
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
