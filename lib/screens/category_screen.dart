@@ -210,7 +210,6 @@ class _CategoryScreenState extends State<CategoryScreen> {
           style: const TextStyle(color: Colors.white),
         ),
         centerTitle: true,
-        backgroundColor: Colors.blue.shade600,
         actions: [
           // ✅ زر الترتيب الأبجدي
           PopupMenuButton<bool>(
@@ -318,7 +317,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
-                            color: Colors.blue.shade800,
+                            color: Theme.of(context).primaryColor,
                           ),
                           textAlign: TextAlign.right,
                         ),

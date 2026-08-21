@@ -168,7 +168,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.blue.shade600,
         actions: [
           // ✅ زر الترتيب الأبجدي
           PopupMenuButton<bool>(
@@ -276,7 +275,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: Colors.blue.shade800,
+                          color: Theme.of(context).primaryColor,
                         ),
                         textAlign: TextAlign.right,
                       ),

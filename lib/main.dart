@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:english_idioms_app/screens/splash_screen.dart';
 import 'package:english_idioms_app/models/favorite_idiom.dart';
+import 'package:english_idioms_app/core/theme/app_theme.dart';
 
 void main() async {
   // تهيئة Hive
@@ -33,10 +34,7 @@ class MyApp extends StatelessWidget {
         Locale('en', 'US'),
       ],
       locale: const Locale('ar', ''),
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        useMaterial3: true,
-      ),
+      theme: AppTheme.lightTheme,
       home: const SplashScreen(),
     );
   }

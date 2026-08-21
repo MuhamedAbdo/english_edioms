@@ -62,10 +62,9 @@ class _SearchResultsWidget extends StatefulWidget {
   final List<GlobalIdiom> allIdioms;
 
   const _SearchResultsWidget({
-    Key? key,
     required this.query,
     required this.allIdioms,
-  }) : super(key: key);
+  });
 
   @override
   State<_SearchResultsWidget> createState() => _SearchResultsWidgetState();
@@ -280,12 +279,12 @@ class _SearchResultsWidgetState extends State<_SearchResultsWidget> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.blue.withOpacity(0.1),
+                        color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         globalIdiom.category,
-                        style: const TextStyle(color: Colors.blue, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: Theme.of(context).primaryColor, fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                     ),
                     IconButton(
@@ -304,7 +303,7 @@ class _SearchResultsWidgetState extends State<_SearchResultsWidget> {
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: Colors.blue.shade800,
+                    color: Theme.of(context).primaryColor,
                   ),
                   textAlign: TextAlign.right,
                 ),

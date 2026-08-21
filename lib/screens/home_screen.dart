@@ -20,7 +20,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        backgroundColor: Colors.blue,
         actions: [
           IconButton(
             icon: const Icon(Icons.search, color: Colors.white),
