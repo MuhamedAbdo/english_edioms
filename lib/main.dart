@@ -12,6 +12,7 @@ void main() async {
   Hive.registerAdapter(FavoriteIdiomAdapter());
   // فتح الـ Box
   await Hive.openBox<FavoriteIdiom>('favorites');
+  await Hive.openBox<FavoriteIdiom>('ai_idioms'); // صندوق لمصطلحات الذكاء الاصطناعي
   await Hive.openBox('settings'); // ✅ Box جديد لحفظ الإعدادات
   runApp(const MyApp());
 }

@@ -4,6 +4,9 @@ import 'package:english_idioms_app/screens/favorites_screen.dart';
 import 'package:english_idioms_app/data/categories.dart';
 import 'package:english_idioms_app/models/global_idiom.dart';
 import 'package:english_idioms_app/screens/idiom_search_delegate.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:english_idioms_app/models/favorite_idiom.dart';
+import 'package:english_idioms_app/models/idiom.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -116,33 +119,60 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       body: _activeTab == 0
-          ? ListView.builder(
-              itemCount: idiomsData.keys.length,
-              itemBuilder: (context, index) {
-                final categoryName = idiomsData.keys.elementAt(index);
-                return Card(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: ListTile(
-                    title: Text(
-                      categoryName,
-                      style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold),
-                      textAlign: TextAlign.right,
-                    ),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => CategoryScreen(
-                            categoryName: categoryName,
-                            idioms: idiomsData[categoryName]!,
-                          ),
+          ? ValueListenableBuilder(
+              valueListenable: Hive.box<FavoriteIdiom>('ai_idioms').listenable(),
+              builder: (context, Box<FavoriteIdiom> box, _) {
+                final aiIdioms = box.values
+                    .map((fav) => Idiom(
+                          phrase: fav.phrase,
+                          meaningAr: fav.meaningAr,
+                          literalMeaningAr: fav.literalMeaningAr,
+                          explanationAr: fav.explanationAr,
+                          exampleEn: fav.exampleEn,
+                          exampleTranslationAr: fav.exampleTranslationAr,
+                        ))
+                    .toList();
+                
+                final List<String> allCategoryNames = List.from(idiomsData.keys);
+                if (aiIdioms.isNotEmpty) {
+                  allCategoryNames.insert(0, 'مصطلحات الـ AI'); // Add at the beginning
+                }
+
+                return ListView.builder(
+                  itemCount: allCategoryNames.length,
+                  itemBuilder: (context, index) {
+                    final categoryName = allCategoryNames[index];
+                    return Card(
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      child: ListTile(
+                        title: Text(
+                          categoryName,
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold),
+                          textAlign: TextAlign.right,
                         ),
-                      );
-                    },
-                  ),
+                        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                        onTap: () {
+                          List<Idiom> idiomsToPass = [];
+                          if (categoryName == 'مصطلحات الـ AI') {
+                            idiomsToPass = aiIdioms;
+                          } else {
+                            idiomsToPass = idiomsData[categoryName]!;
+                          }
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CategoryScreen(
+                                categoryName: categoryName,
+                                idioms: idiomsToPass,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
                 );
               },
             )
