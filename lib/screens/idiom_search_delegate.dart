@@ -6,6 +6,7 @@ import 'package:english_idioms_app/models/favorite_idiom.dart';
 import 'package:english_idioms_app/core/utils/debouncer.dart';
 import 'package:english_idioms_app/services/search_service.dart';
 import 'package:english_idioms_app/services/ai_idiom_service.dart';
+import 'dart:io';
 
 class IdiomSearchDelegate extends SearchDelegate<GlobalIdiom?> {
   final List<GlobalIdiom> allIdioms;
@@ -114,7 +115,9 @@ class _SearchResultsWidgetState extends State<_SearchResultsWidget> {
         });
         
         String errorMsg = e.toString();
-        if (errorMsg.startsWith('Exception: ')) {
+        if (e is SocketException || errorMsg.contains('SocketException')) {
+          errorMsg = 'تأكد من اتصالك بالإنترنت وحاول مرة أخرى';
+        } else if (errorMsg.startsWith('Exception: ')) {
           errorMsg = errorMsg.replaceFirst('Exception: ', '');
         }
 
