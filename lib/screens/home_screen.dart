@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:english_idioms_app/screens/category_screen.dart';
 import 'package:english_idioms_app/screens/favorites_screen.dart';
 import 'package:english_idioms_app/data/categories.dart';

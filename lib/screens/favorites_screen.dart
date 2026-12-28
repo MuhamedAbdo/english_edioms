@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:english_idioms_app/models/favorite_idiom.dart';
@@ -16,72 +16,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   bool _isSpeakingPhraseNormal = false;
   bool _isSpeakingExampleSlow = false;
   bool _isSpeakingExampleNormal = false;
-  String _searchQuery = '';
-  late List<FavoriteIdiom> _filteredFavorites = [];
-  bool _alphabeticalOrder = false; // ✅ ترتيب أبجدي
-
-  @override
-  void initState() {
-    super.initState();
-    _loadSettings();
-  }
-
-  Future<void> _loadSettings() async {
-    final box = Hive.box('settings');
-    setState(() {
-      _alphabeticalOrder = box.get('alphabeticalOrder', defaultValue: false);
-    });
-    _updateFilteredFavorites();
-  }
-
-  Future<void> _saveSortPreference() async {
-    final box = Hive.box('settings');
-    await box.put('alphabeticalOrder', _alphabeticalOrder);
-  }
-
-  void _toggleSort() {
-    setState(() {
-      _alphabeticalOrder = !_alphabeticalOrder;
-      _saveSortPreference();
-      _updateFilteredFavorites();
-    });
-  }
-
-  void _updateFilteredFavorites() {
-    final box = Hive.box<FavoriteIdiom>('favorites');
-    var list = box.values.toList();
-    if (_alphabeticalOrder) {
-      list.sort((a, b) => a.phrase.compareTo(b.phrase));
-    }
-    if (_searchQuery.isEmpty) {
-      _filteredFavorites = list;
-    } else {
-      _filteredFavorites = list.where((idiom) {
-        return idiom.phrase
-                .toLowerCase()
-                .contains(_searchQuery.toLowerCase()) ||
-            idiom.meaningAr
-                .toLowerCase()
-                .contains(_searchQuery.toLowerCase()) ||
-            idiom.explanationAr
-                .toLowerCase()
-                .contains(_searchQuery.toLowerCase()) ||
-            idiom.exampleEn
-                .toLowerCase()
-                .contains(_searchQuery.toLowerCase()) ||
-            idiom.exampleTranslationAr
-                .toLowerCase()
-                .contains(_searchQuery.toLowerCase());
-      }).toList();
-    }
-  }
-
-  void _filterFavorites(String query) {
-    setState(() {
-      _searchQuery = query;
-      _updateFilteredFavorites();
-    });
-  }
 
   Future<FlutterTts> _getTts() async {
     _flutterTts ??= FlutterTts();
@@ -160,81 +94,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'المفضلة',
-          style: TextStyle(
-            color: Colors.white,
-          ),
-        ),
-        centerTitle: true,
-        actions: [
-          // ✅ زر الترتيب الأبجدي
-          PopupMenuButton<bool>(
-            icon: const Icon(Icons.sort, color: Colors.white),
-            onSelected: (value) {
-              _toggleSort();
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: false,
-                child: Row(
-                  children: [
-                    Icon(
-                      !_alphabeticalOrder
-                          ? Icons.check_circle
-                          : Icons.circle_outlined,
-                      color: !_alphabeticalOrder ? Colors.blue : null,
-                    ),
-                    const SizedBox(width: 8),
-                    const Text("الترتيب الأصلي"),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
-                value: true,
-                child: Row(
-                  children: [
-                    Icon(
-                      _alphabeticalOrder
-                          ? Icons.check_circle
-                          : Icons.circle_outlined,
-                      color: _alphabeticalOrder ? Colors.blue : null,
-                    ),
-                    const SizedBox(width: 8),
-                    const Text("ترتيب أبجدي"),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-        // 🔍 شريط البحث
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(50.0),
-          child: Container(
-            padding: const EdgeInsets.all(8.0),
-            child: TextField(
-              decoration: const InputDecoration(
-                hintText: 'ابحث في المفضلة...',
-                prefixIcon: Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
-                ),
-              ),
-              onChanged: _filterFavorites,
-            ),
-          ),
-        ),
-      ),
       body: ValueListenableBuilder(
         valueListenable: Hive.box<FavoriteIdiom>('favorites').listenable(),
         builder: (context, Box<FavoriteIdiom> box, _) {
-          _updateFilteredFavorites();
+          final favorites = box.values.toList();
 
-          if (_filteredFavorites.isEmpty) {
+          if (favorites.isEmpty) {
             return const Center(
               child: Text(
                 'لا توجد مفضلات',
@@ -245,9 +110,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
           return ListView.builder(
             padding: const EdgeInsets.all(16),
-            itemCount: _filteredFavorites.length,
+            itemCount: favorites.length,
             itemBuilder: (context, index) {
-              final idiom = _filteredFavorites[index];
+              final idiom = favorites[index];
               return Card(
                 margin: const EdgeInsets.symmetric(vertical: 10),
                 elevation: 4,
