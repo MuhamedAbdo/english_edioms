@@ -3,15 +3,18 @@ import 'package:flutter/foundation.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:english_idioms_app/models/idiom.dart';
 import 'package:english_idioms_app/core/constants/api_constants.dart';
+import 'package:english_idioms_app/services/gemini_error_classifier.dart';
 
 class AiIdiomService {
   static Future<Idiom?> generateIdiom(String phrase) async {
-    try {
-      const apiKey = ApiConstants.geminiApiKey;
-      if (apiKey == 'YOUR_GEMINI_API_KEY_HERE' || apiKey.isEmpty) {
-        throw Exception('رجاءً قم بإضافة Gemini API Key في ملف api_constants.dart لتفعيل هذه الميزة.');
-      }
+    const apiKey = ApiConstants.geminiApiKey;
+    if (apiKey == 'YOUR_GEMINI_API_KEY_HERE' || apiKey.isEmpty) {
+      throw GeminiUserException(
+        GeminiErrorClassifier.userMessage(GeminiErrorKind.configurationError),
+      );
+    }
 
+    try {
       final model = GenerativeModel(
         model: 'gemini-3.6-flash',
         apiKey: apiKey,
@@ -36,22 +39,24 @@ Return ONLY a valid JSON object strictly matching this format:
       final content = [Content.text(prompt)];
       final response = await model.generateContent(content);
 
-      if (response.text != null) {
-        final Map<String, dynamic> data = jsonDecode(response.text!);
-        return Idiom(
-          phrase: data['term_en'] ?? phrase,
-          meaningAr: data['meaning_ar'] ?? '',
-          literalMeaningAr: data['literal_ar'],
-          explanationAr: data['explanation_ar'] ?? '',
-          exampleEn: data['example_en'] ?? '',
-          exampleTranslationAr: data['example_ar'] ?? '',
-        );
+      final responseText = response.text;
+      if (responseText == null || responseText.trim().isEmpty) {
+        throw const FormatException('Empty Gemini response');
       }
-    } catch (e, stackTrace) {
-      debugPrint('Error generating idiom from AI: $e');
+      final Map<String, dynamic> data = jsonDecode(responseText);
+      return Idiom(
+        phrase: data['term_en'] ?? phrase,
+        meaningAr: data['meaning_ar'] ?? '',
+        literalMeaningAr: data['literal_ar'],
+        explanationAr: data['explanation_ar'] ?? '',
+        exampleEn: data['example_en'] ?? '',
+        exampleTranslationAr: data['example_ar'] ?? '',
+      );
+    } catch (error, stackTrace) {
+      final userMessage = GeminiErrorClassifier.userMessageFor(error);
+      debugPrint('Gemini request failed: ${error.runtimeType}: $error');
       debugPrint('Stacktrace: $stackTrace');
-      rethrow;
+      throw GeminiUserException(userMessage);
     }
-    return null;
   }
 }

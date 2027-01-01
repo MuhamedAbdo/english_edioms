@@ -6,7 +6,7 @@ import 'package:english_idioms_app/models/favorite_idiom.dart';
 import 'package:english_idioms_app/core/utils/debouncer.dart';
 import 'package:english_idioms_app/services/search_service.dart';
 import 'package:english_idioms_app/services/ai_idiom_service.dart';
-import 'dart:io';
+import 'package:english_idioms_app/services/gemini_error_classifier.dart';
 
 class IdiomSearchDelegate extends SearchDelegate<GlobalIdiom?> {
   final List<GlobalIdiom> allIdioms;
@@ -114,18 +114,11 @@ class _SearchResultsWidgetState extends State<_SearchResultsWidget> {
           _isGeneratingAI = false;
         });
         
-        String errorMsg = e.toString();
-        if (e is SocketException || errorMsg.contains('SocketException')) {
-          errorMsg = 'تأكد من اتصالك بالإنترنت وحاول مرة أخرى';
-        } else if (errorMsg.startsWith('Exception: ')) {
-          errorMsg = errorMsg.replaceFirst('Exception: ', '');
-        }
-
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('عذراً، حدث خطأ', textAlign: TextAlign.right),
-            content: Text(errorMsg, textAlign: TextAlign.right),
+            content: Text(GeminiErrorClassifier.userMessageFor(e), textAlign: TextAlign.right),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
